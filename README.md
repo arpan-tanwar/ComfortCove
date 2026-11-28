@@ -51,9 +51,23 @@ SECRET=<SECRET>
 
 4. **Run the application:**
 ```
-node app.js
+npm start
 ```
-The app will be available at http://localhost:8080 by default.
+The app will be available at http://localhost:8080 by default (set `PORT` to change it).
+
+5. **Optional: add sample listings** to an empty database, after signing up:
+```
+node init/index.js <your username>
+```
+
+## Tests
+The tests run the real app against a local MongoDB, with offline stand-ins for Cloudinary and Mapbox. They **drop** the test database, so they accept only a local database whose name ends in `_test`.
+```
+docker run -d --name comfortcove-mongo -p 127.0.0.1:27017:27017 mongo:7
+npm test
+docker rm -f comfortcove-mongo
+```
+Use `TEST_MONGO_URL` and `TEST_PORT` to change the defaults.
 
 ## Roadmap
 - [x] User Authentication

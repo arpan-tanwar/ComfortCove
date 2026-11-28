@@ -1,7 +1,8 @@
 <% layout("/layouts/boilerplate") %>
 <script>
   const mapToken = "<%= process.env.MAP_TOKEN %>";
-  const listing = <%- JSON.stringify(listing) %>;
+  // Only what the map needs, with "<" escaped so text cannot close this tag.
+  const listing = <%- JSON.stringify({ title: listing.title, geometry: listing.geometry }).replace(/</g, "\\u003c") %>;
 </script>
 <div class="row mt-3">
   <div class="col-8 offset-3">
@@ -14,7 +15,7 @@
       alt="listing_image"
     />
     <div class="card-body">
-      <p class="card-text">Owned By<i> <%= listing.owner.username %> </i></p>
+      <p class="card-text">Owned By<i> <%= listing.owner?.username ?? "a former member" %> </i></p>
       <p class="card-text"><%= listing.description %></p>
       <p class="card-text">
         &#8377; <%= listing.price.toLocaleString("en-IN") %>
@@ -25,7 +26,7 @@
   </div>
   <br />
 
-  <% if(currUser && currUser._id.equals(listing.owner._id)){ %>
+  <% if(currUser && listing.owner && currUser._id.equals(listing.owner._id)){ %>
   <div class="btns">
     <a
       href="/listings/<%= listing._id %>/edit"
@@ -115,25 +116,25 @@
     <% } %> <% if(listing.reviews.length > 0){ %>
     <div class="row">
       <p><b>All Reviews</b></p>
-      <% for(review of listing.reviews){ %>
+      <% for(const review of listing.reviews){ %>
       <div class="card col-5 ms-3 mb-3">
         <div class="card-body">
-          <h5 class="card-title">@<%= review.author.username %></h5>
+          <h5 class="card-title">@<%= review.author?.username ?? "former member" %></h5>
           <p
             class="starability-result card-text"
             data-rating="<%= review.rating %>"
           ></p>
           <p class="card-text"><%= review.comment %></p>
         </div>
+        <% if(currUser && review.author && currUser._id.equals(review.author._id)){ %>
         <form
           action="/listings/<%= listing._id%>/reviews/<%= review._id %>?_method=DELETE"
           class="mb-3"
           method="post"
         >
-          <% if(currUser){ %>
           <button class="btn btn-sm btn-dark">Delete</button>
-          <% } %>
         </form>
+        <% } %>
       </div>
       <% } %>
     </div>
